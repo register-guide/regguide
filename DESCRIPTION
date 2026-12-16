@@ -1,16 +1,20 @@
 Package: regguide
-Title: R Scripts from the Register Guide for Research at Statistics Denmark
-Version: 0.0.0.9000
+Title: R Scripts from the Register Guide for Statistics Denmark
+Version: 0.1.0
 Authors@R: c(
     person("Sara", "Schwartz", email = "saras@clin.au.dk", role = c("aut", "cre")),
     person("Register Guide authors", role = "cph")
   )
-Description: Opens the R code of a page from the Register Guide
-    (<https://registerguide.org>) as one script, so it can be used in R on
-    Statistics Denmark's research machines without copying it from the
-    website.
+Description: The Register Guide (<https://registerguide.org>) shows how to
+    do register-based research in R on the research machines of Statistics
+    Denmark. This package holds the R code of the guide's pages as scripts,
+    one per page, so the code can be opened in R on those machines with
+    script() rather than copied from the website. scripts() lists the pages
+    that have a script. Each script names the page and the guide version it
+    comes from, and is written to be read next to the page.
 License: MIT + file LICENSE
-URL: https://registerguide.org
+URL: https://registerguide.org, https://github.com/register-guide/regguide
+BugReports: https://github.com/register-guide/regguide/issues
 Encoding: UTF-8
 Suggests:
     rstudioapi,
