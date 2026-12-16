@@ -1,5 +1,5 @@
 # Time-varying variables
-# From https://registerguide.org/time-varying.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/time-varying.html, guide version 2026-12-16 (6d70fd86)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/analysis.rds

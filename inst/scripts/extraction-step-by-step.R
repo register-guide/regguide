@@ -1,5 +1,5 @@
 # Read a register: open, filter, select, collect
-# From https://registerguide.org/extraction-step-by-step.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/extraction-step-by-step.html, guide version 2026-12-16 (6d70fd86)
 # Separate examples from the page: not meant to run top to bottom.
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.
