@@ -1,0 +1,20 @@
+Package: regguide
+Title: R Scripts from the Register Guide for Research at Statistics Denmark
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Sara", "Schwartz", email = "saras@clin.au.dk", role = c("aut", "cre")),
+    person("Register Guide authors", role = "cph")
+  )
+Description: Opens the R code of a page from the Register Guide
+    (<https://registerguide.org>) as one script, so it can be used in R on
+    Statistics Denmark's research machines without copying it from the
+    website.
+License: MIT + file LICENSE
+URL: https://registerguide.org
+Encoding: UTF-8
+Suggests:
+    rstudioapi,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
