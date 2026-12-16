@@ -33,9 +33,10 @@ script <- function(page, path = NULL) {
     stop("Write the page name in quotes, e.g. script(\"joins\"). See scripts() for all pages.", call. = FALSE)
   }
 
-  # "https://registerguide.org/joins.html" and "joins.html" become "joins":
-  # remove everything up to the last "/", then ".html" at the end.
-  page <- sub("\\.html$", "", sub("^.*/", "", page))
+  # "https://registerguide.org/joins.html#step-3" and "joins.html" become
+  # "joins": remove an anchor (#...), everything up to the last "/", then
+  # ".html" at the end.
+  page <- sub("\\.html$", "", sub("^.*/", "", sub("#.*$", "", page)))
 
   if (!page %in% index$page) {
     stop(not_found_message(page, index$page), call. = FALSE)
@@ -126,7 +127,7 @@ pick_page <- function(index) {
 # suggestions: names at most 2 letters away (adist() counts the letters that
 # must be added, removed or changed), or names that contain what was typed.
 not_found_message <- function(page, pages) {
-  close <- pages[utils::adist(page, pages)[1, ] <= 2 | grepl(page, pages, fixed = TRUE)]
+  close <- if (nzchar(page)) pages[utils::adist(page, pages)[1, ] <= 2 | grepl(page, pages, fixed = TRUE)]
   paste0(
     "No script for the page '", page, "'.",
     if (length(close)) paste0(" Did you mean: ", paste(close, collapse = ", "), "?"),

@@ -61,6 +61,11 @@ test_that("the page's web address works too", {
     suppressMessages(script("joins", path = tempfile(fileext = ".R")))
   )
   expect_equal(
+    suppressMessages(script("joins.html#follow-up-time", path = tempfile(fileext = ".R"))),
+    suppressMessages(script("joins", path = tempfile(fileext = ".R")))
+  )
+  expect_error(script("https://registerguide.org/"), "No script for the page ''. See")
+  expect_equal(
     suppressMessages(script("joins.html", path = tempfile(fileext = ".R"))),
     suppressMessages(script("joins", path = tempfile(fileext = ".R")))
   )
