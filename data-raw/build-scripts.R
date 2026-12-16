@@ -101,7 +101,7 @@ page_script <- function(page, lines, meta) {
     line <- lines[i]
 
     if (!inside[i]) {
-      if (grepl("^:::+ *\\S", line)) {
+      if (grepl("^:::+ *[^:[:space:]]", line)) {
         # A div opens: "::: {.callout-note}", "::: {.panel-tabset}" ...
         depth <- depth + 1
         if (grepl("^:::+ *\\{\\.panel-tabset", line)) {
