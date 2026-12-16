@@ -1,5 +1,5 @@
 # Extract from LPR
-# From https://registerguide.org/extract-from-lpr.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/extract-from-lpr.html, guide version 2026-12-16 (5566d6a4)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -365,88 +365,6 @@ result <- cohort %>%
 
 # Outcomes (outcomes.qmd) saves this table as extract_hip_fracture.rds, the file
 # Joins reads. Save another outcome under its own name, e.g. extract_<outcome>.rds.
-
-# Install fiktive for the first time:
-# install.packages("remotes"); remotes::install_github("sara-schwartz/fiktive")
-
-library(fiktive)    # synthetic DST register data
-library(dplyr)      # filter, select, mutate, inner_join, bind_rows
-library(arrow)      # open_dataset, write_parquet
-
-# Preparation: generate synthetic data (run only once) -------------------------
-# One call, same n / window / seed as the Practice run page. Child tables only join their
-# parent when they share that population. LPR2 somatic contacts stop around
-# 2019-03 and lpr_a_diagnose starts in 2019, so the window covers both.
-schema <- load_registers_schema()
-pop <- generate_background_population(n = 60, seed = 1, schema = schema)
-tables <- generate_registers(
-  registers = c("lpr_adm", "lpr_diag", "lpr_a_kontakt", "lpr_a_diagnose"),
-  population = pop,
-  schema = schema,
-  from = as.Date("2015-01-01"),
-  to = as.Date("2020-12-31"),
-  seed = 1
-)
-
-dir.create("synth_data/lpr_adm",        recursive = TRUE, showWarnings = FALSE)
-dir.create("synth_data/lpr_diag",       recursive = TRUE, showWarnings = FALSE)
-dir.create("synth_data/lpr_a_kontakt",  recursive = TRUE, showWarnings = FALSE)
-dir.create("synth_data/lpr_a_diagnose", recursive = TRUE, showWarnings = FALSE)
-write_parquet(tables$lpr_adm,        "synth_data/lpr_adm/lpr_adm.parquet")
-write_parquet(tables$lpr_diag,       "synth_data/lpr_diag/lpr_diag.parquet")
-write_parquet(tables$lpr_a_kontakt,  "synth_data/lpr_a_kontakt/lpr_a_kontakt.parquet")
-write_parquet(tables$lpr_a_diagnose, "synth_data/lpr_a_diagnose/lpr_a_diagnose.parquet")
-
-# Extract CVD diagnoses (step 1 and step 2 above) ------------------------------
-# The ICD codes we are looking for - change these to your own outcome
-CVD_CODES <- c("I20", "I21", "I22", "I23", "I24", "I25")   # ischaemic heart disease
-
-# LPR2 somatic (up to March 2019) ----------------------------------------------
-lpr_adm  <- open_dataset("synth_data/lpr_adm/")  # LPR2 contact table - synthetic
-lpr_diag <- open_dataset("synth_data/lpr_diag/") # LPR2 diagnosis table - synthetic
-
-lpr2_cvd <- lpr_adm %>%
-  select(pnr, recnum, date_contact = d_inddto) %>%           # select only necessary columns
-  inner_join(
-    lpr_diag %>%
-      filter(c_diagtype %in% c("A", "B"),                    # only action and secondary diagnoses (%in% on text works on arrow; on read_register() use semi_join, see above)
-             substr(c_diag, 2, 4) %in% !!CVD_CODES) %>%       # !! puts the local R vector into the query
-      select(recnum, c_diag),                    # only join key and diagnosis code
-    by = "recnum"                                             # join key in LPR2
-  ) %>%
-  collect() %>%                                              # HERE data is fetched into R
-  mutate(icd3 = substr(c_diag, 2, 4))                        # save cleaned code as new column
-
-# LPR3 (February/March 2019 and onwards) ---------------------------------------
-lpr3_k <- open_dataset("synth_data/lpr_a_kontakt/") %>%  # LPR3 contact table - synthetic
-  filter(lprindberetningssystem == "LPR3")                # keep only LPR3-system rows, as in step 2
-lpr3_d <- open_dataset("synth_data/lpr_a_diagnose/") %>% # LPR3 diagnosis table - synthetic
-  filter(lprindberetningssystem == "LPR3")
-
-lpr3_cvd <- lpr3_k %>%
-  select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%   # dw_ek_kontakt is join key to lpr_a_diagnose
-  inner_join(
-    lpr3_d %>%
-      filter(diag_kode_type %in% c("A", "B"),
-             is.na(senere_afkraeftet) | senere_afkraeftet != "Ja",  # exclude retracted diagnoses; on this fixture the synthetic flag is never "Ja", so the filter removes nothing
-             substr(diag_kode, 2, 4) %in% !!CVD_CODES) %>%   # !! puts the local R vector into the query
-      select(dw_ek_kontakt, c_diag = diag_kode),             # rename to c_diag for consistency with LPR2
-    by = "dw_ek_kontakt"                                     # join key in LPR3
-  ) %>%
-  collect() %>%                                              # fetch into R
-  mutate(
-    date_contact = as.Date(date_contact),                    # datetime → date
-    icd3         = substr(c_diag, 2, 4)                      # strip D-prefix: "DI21" → "I21"
-  )
-
-# Combine and save -------------------------------------------------------------
-all_cvd <- bind_rows(lpr2_cvd, lpr3_cvd)                   # stack LPR2 and LPR3
-
-nrow(all_cvd)                                               # check: number of diagnosis rows
-length(unique(all_cvd$pnr))                                 # check: number of unique individuals
-table(all_cvd$icd3)                                         # distribution across codes
-
-saveRDS(all_cvd, "synth_data/extract_cvd.rds")            # on DST: your project's datasets/ folder
 
 # From event log to one row per person ----------------------------------------
 

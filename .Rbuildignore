@@ -1,3 +1,6 @@
 ^data-raw$
 ^LICENSE\.md$
 ^\.git$
+^\.github$
+^cran-comments\.md$
+^CLAUDE\.md$

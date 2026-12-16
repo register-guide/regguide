@@ -8,24 +8,28 @@ script(page, path = NULL)
 }
 \arguments{
 \item{page}{The page's name in quotes, as in its web address: \code{"joins"}
-for registerguide.org/joins.html. Leave \code{page} out to pick the page from
-a list.}
+for registerguide.org/joins.html. The whole address works too. Leave
+\code{page} out to pick the page from a list.}
 
 \item{path}{Optional file to write the script to, such as \code{"joins.R"}. An
 existing file is never overwritten. Without \code{path}, the script opens in a
 new, unsaved RStudio tab, or is printed when R runs outside RStudio.}
 }
 \value{
-The script's lines, invisibly.
+A character vector of class \code{regguide_script}, one element per
+line of the script. It is returned invisibly when the script was written
+to \code{path} or opened in RStudio, and visibly otherwise, so that it is
+printed. \code{NULL}, invisibly, if the list from \code{script()} is closed without
+a choice.
 }
 \description{
-Collects every code block on a page of the Register Guide into one R
+Collects the R code blocks of a page of the Register Guide into one R
 script, in the order of the page, with the page's headings as RStudio
 sections (\verb{# Heading ----}). Read the page as well: why each step is there,
 and the warnings, are on the page, not in the script.
 }
 \examples{
-script("joins", path = file.path(tempdir(), "joins.R"))
+script("joins", path = tempfile(fileext = ".R"))
 }
 \seealso{
 \code{\link[=scripts]{scripts()}} for the pages that have a script.

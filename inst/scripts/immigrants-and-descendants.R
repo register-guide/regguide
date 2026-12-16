@@ -1,5 +1,5 @@
 # Immigrants and descendants
-# From https://registerguide.org/immigrants-and-descendants.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/immigrants-and-descendants.html, guide version 2026-12-16 (5566d6a4)
 # Written to run top to bottom, once the paths point at your own files.
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.

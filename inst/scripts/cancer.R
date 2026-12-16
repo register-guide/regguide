@@ -1,5 +1,5 @@
 # Cancer (the Cancer Register)
-# From https://registerguide.org/cancer.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/cancer.html, guide version 2026-12-16 (5566d6a4)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
