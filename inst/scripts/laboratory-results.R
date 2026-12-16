@@ -1,5 +1,5 @@
 # Laboratory results
-# From https://registerguide.org/laboratory-results.html, guide version 2026-12-16 (6d70fd86)
+# From https://registerguide.org/laboratory-results.html, guide version 2026-12-16 (5566d6a4)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -31,28 +31,6 @@ lab <- read_register("laboratorieproevesvar") %>% # not in fastreg's layout: rea
   collect() # only HERE is data pulled into RAM
 
 saveRDS(lab, "path/to/extract_laboratory.rds")
-
-# Synthetic data, on your own computer ----------------------------------------
-
-# remotes::install_github("sara-schwartz/fiktive")
-options(fiktive.labterm_fetch_ifcc = TRUE) # or set FIKTIVE_LABTERM to a file you have
-
-library(fiktive) # synthetic register data, local only
-library(dplyr)
-
-schema <- load_registers_schema()
-pop <- generate_background_population(n = 60, seed = 1, schema = schema)
-tables <- generate_registers(
-  registers = c("laboratorieproevesvar"),
-  population = pop,
-  schema = schema,
-  from = as.Date("2015-01-01"),
-  to = as.Date("2020-12-31"),
-  seed = 1
-)
-
-# Then the same steps as above on tables$laboratorieproevesvar instead of
-# read_register().
 
 # Results are text: convert `value` with care ---------------------------------
 

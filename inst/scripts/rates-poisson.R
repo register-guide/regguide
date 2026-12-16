@@ -1,5 +1,5 @@
 # Rates and rate ratios (Poisson)
-# From https://registerguide.org/rates-poisson.html, guide version 2026-12-16 (6d70fd86)
+# From https://registerguide.org/rates-poisson.html, guide version 2026-12-16 (5566d6a4)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/analysis.rds

@@ -1,5 +1,5 @@
 # Check what your project received
-# From https://registerguide.org/delivery-check.html, guide version 2026-12-16 (6d70fd86)
+# From https://registerguide.org/delivery-check.html, guide version 2026-12-16 (5566d6a4)
 # Written to run top to bottom, once the paths point at your own files.
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.

@@ -1,5 +1,5 @@
 # Good coding practice
-# From https://registerguide.org/good-coding-practice.html, guide version 2026-12-16 (6d70fd86)
+# From https://registerguide.org/good-coding-practice.html, guide version 2026-12-16 (5566d6a4)
 # Separate examples from the page: not meant to run top to bottom.
 # Starts from files that earlier steps save:
 #   path/to/analysis.rds

@@ -1,5 +1,5 @@
 # Inspect your data
-# From https://registerguide.org/inspect-data.html, guide version 2026-12-16 (6d70fd86)
+# From https://registerguide.org/inspect-data.html, guide version 2026-12-16 (5566d6a4)
 # Separate examples from the page: not meant to run top to bottom.
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.
