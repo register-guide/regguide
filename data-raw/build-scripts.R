@@ -18,9 +18,12 @@
 #   ```r {.fragment}     commented out: a piece of code not meant to run alone
 #   ```r {.no-check}     commented out: pseudocode
 #   ```r {.wrong}        left out: a deliberately wrong example
+#   ```r {.local-only}   left out: practice code for your own computer
 #   other blocks         left out (mermaid diagrams, html)
 # In a set of tabs (::: {.panel-tabset}) the first tab is the code that runs;
-# the other tabs are commented out as alternatives.
+# the other tabs are commented out as alternatives. A tab starts at a heading
+# directly inside the tabset (not inside a callout in it), and the tabset ends
+# at the ::: that closes it, not at the ::: of a callout inside it.
 # Headings (##, ###, ####) become RStudio sections, "# Heading ----", but
 # only when code follows before the next heading, and not when that code
 # already opens with its own section line. "Next steps" and "See also" never
@@ -42,6 +45,10 @@ if (!dir.exists(out_dir)) {
 source(file.path(guide, "tools", "code-blocks.R")) # extract_blocks()
 
 # The guide version every script is stamped with: date and short commit id.
+# The stamp is only true if the checkout has no uncommitted changes.
+if (length(system2("git", c("-C", shQuote(guide), "status", "--porcelain", "--untracked-files=no"), stdout = TRUE))) {
+  stop("The guide checkout has uncommitted changes: commit or discard them first.")
+}
 guide_version <- system2("git", c("-C", shQuote(guide), "log", "-1", shQuote("--format=%cs (%h)")), stdout = TRUE)
 
 # The YAML between the first two "---" lines of a page.
@@ -87,19 +94,28 @@ page_script <- function(page, lines, meta) {
   in_tabs <- FALSE
   tab_no <- 0
   tab_name <- ""
+  depth <- 0 # how many ::: divs (callouts, tabsets) the line is inside
+  tabs_depth <- 0 # the depth just inside the tabset
 
   for (i in seq_along(lines)) {
     line <- lines[i]
 
     if (!inside[i]) {
-      if (grepl("^:::+ *\\{\\.panel-tabset", line)) {
-        in_tabs <- TRUE
-        tab_no <- 0
-      } else if (in_tabs && grepl("^:::+ *$", line)) {
-        in_tabs <- FALSE
+      if (grepl("^:::+ *\\S", line)) {
+        # A div opens: "::: {.callout-note}", "::: {.panel-tabset}" ...
+        depth <- depth + 1
+        if (grepl("^:::+ *\\{\\.panel-tabset", line)) {
+          in_tabs <- TRUE
+          tab_no <- 0
+          tabs_depth <- depth
+        }
+      } else if (grepl("^:::+ *$", line)) {
+        # A div closes; if it is the tabset's own, the tabs end here.
+        if (in_tabs && depth == tabs_depth) in_tabs <- FALSE
+        depth <- depth - 1
       } else if (grepl("^#{2,4} ", line)) {
         title <- sub(" *\\{[^}]*\\}$", "", sub("^#+ ", "", line))
-        if (in_tabs) {
+        if (in_tabs && depth == tabs_depth) {
           tab_no <- tab_no + 1
           tab_name <- title
         } else {
@@ -112,7 +128,7 @@ page_script <- function(page, lines, meta) {
     if (is.na(j)) next
     info <- blocks[[j]]$info
     code <- blocks[[j]]$code
-    if (!is_r(info) || has_class(info, "wrong")) next
+    if (!is_r(info) || has_class(info, "wrong") || has_class(info, "local-only")) next
 
     # Many blocks already open with their own section line ("# Step 1 ----");
     # the page heading would then be a second one saying the same.
