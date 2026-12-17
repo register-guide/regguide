@@ -1,5 +1,5 @@
 # Descriptive tables (Table 1)
-# From https://registerguide.org/descriptive-tables.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/descriptive-tables.html, guide version 2026-12-17 (a8ab37f2)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/analysis.rds

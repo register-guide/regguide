@@ -1,5 +1,5 @@
 # Family links: parents, siblings and parents' characteristics
-# From https://registerguide.org/family-links.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/family-links.html, guide version 2026-12-17 (a8ab37f2)
 # Written to run top to bottom, once the paths point at your own files.
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.

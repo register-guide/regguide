@@ -1,5 +1,5 @@
 # Prescriptions (LMDB)
-# From https://registerguide.org/medication.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/medication.html, guide version 2026-12-17 (a8ab37f2)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -88,38 +88,6 @@ flag_users <- function(data, min_dispensings = 2, window_days = 365) {
 }
 
 users <- flag_users(medication_rx, min_dispensings = 2, window_days = 365) # ALL fills, not the first-only table
-
-# remotes::install_github("sara-schwartz/regmorbidity")
-library(regmorbidity) # mb_extract_medication_batch(), mb_codelist()
-library(DBI)          # dbConnect, dbExecute
-library(duckdb)
-library(dplyr)        # tbl
-
-# A dbplyr lazy table on one plain DuckDB connection, as linked above.
-# This function's window step is written for dbplyr.
-# duckplyr::read_parquet_duckdb() gives a
-# duckplyr table, and so does read_register() from fastreg 0.14.3 on
-# (see "Which fastreg version you have" on Set up register reading). The plain connection
-# works whichever fastreg version you have.
-con <- dbConnect(duckdb())
-dbExecute(con, "CREATE VIEW lmdb AS SELECT * FROM read_parquet(
-  'path/to/lmdb/**/*.parquet',
-  hive_partitioning = true)")
-lmdb <- tbl(con, "lmdb")
-
-# from is required. Omitting it is an error, not "start at the beginning".
-# 1997-01-01 is what the package README recommends: children's prescriptions
-# were recorded under the mother until 1996 (see the warning higher up on
-# this page). Pass a later date if your own study starts later.
-rx <- mb_extract_medication_batch(
-  lmdb,
-  codes = mb_codelist(),          # or conditions = c("diabetes", "pain")
-  ids = cohort_pnrs,              # the same cohort as the recipe above
-  code_col = "atc",               # the full code, not atc2 or atc4
-  date_col = "eksd",
-  from = as.Date("1997-01-01"),
-  outdir = "path/to/medication-conditions"
-)
 
 # Which ATC column? -----------------------------------------------------------
 

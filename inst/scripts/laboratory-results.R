@@ -1,5 +1,5 @@
 # Laboratory results
-# From https://registerguide.org/laboratory-results.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/laboratory-results.html, guide version 2026-12-17 (a8ab37f2)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -64,4 +64,35 @@ lab %>% # the collected extract from above: suppressWarnings() does not run befo
 
 lab %>%
   count(analysiscode, operator) # rows with operator set are not exact values; skip if your extract has no operator
+
+# The latest result before index ----------------------------------------------
+
+library(dplyr) # distinct, inner_join, filter, group_by, arrange, slice, select
+library(tidyr) # pivot_wider
+
+window_days <- 365 # how far back a result counts: your choice, write it in your methods
+
+lab <- readRDS("path/to/extract_laboratory.rds") # the extract saved above, one row per result
+cohort <- readRDS("path/to/full_cohort.rds") %>%
+  distinct(pnr, index_date) # one row per person and index date
+
+lab_baseline <- cohort %>%
+  inner_join(lab, by = "pnr", relationship = "many-to-many") %>% # every result for every index date of the same person
+  filter(
+    samplingdate < index_date,               # strictly before index
+    samplingdate > index_date - window_days  # inside the window
+  ) %>%
+  group_by(pnr, index_date, analysiscode) %>% # the latest result per code, not the latest of all codes
+  arrange(desc(samplingdate)) %>%             # newest first
+  slice(1) %>%                                # keeps one row: with two results on the same day, which one is arbitrary
+  ungroup() %>%
+  select(pnr, index_date, analysiscode, value, unit, samplingdate, any_of("operator")) %>%
+  # One row per person and index date, columns per code: value_<code>,
+  # unit_<code>, samplingdate_<code>
+  pivot_wider(
+    names_from = analysiscode,
+    values_from = c(value, unit, samplingdate, any_of("operator"))
+  )
+
+saveRDS(lab_baseline, "path/to/extract_laboratory_baseline.rds") # pnr + index_date, one set of columns per code
 
