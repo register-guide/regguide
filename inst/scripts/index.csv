@@ -27,7 +27,7 @@
 "medication","Prescriptions (LMDB)","recipe"
 "missing-data","Missing data","recipe"
 "nmi","NMI - Nordic Multimorbidity Index","recipe"
-"outcomes","Outcomes","recipe"
+"outcomes","Outcomes: first hospital diagnosis after index","recipe"
 "packages-overview","Algorithms & special packages","examples"
 "parquet-and-fastreg","Set up register reading (parquet and fastreg)","examples"
 "pregnancy-and-birth","Pregnancy and birth variables","recipe"

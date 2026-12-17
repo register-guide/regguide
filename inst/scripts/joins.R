@@ -1,5 +1,5 @@
 # Join extracts and define follow-up
-# From https://registerguide.org/joins.html, guide version 2026-12-16 (ce8b8a99)
+# From https://registerguide.org/joins.html, guide version 2026-12-17 (a8ab37f2)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -11,6 +11,7 @@
 #   path/to/extract_medication.rds
 #   path/to/extract_comorbidity.rds
 #   path/to/extract_charlson.rds
+#   path/to/extract_laboratory_baseline.rds
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.
 # Code: MIT license, (c) Register Guide authors.
@@ -51,13 +52,16 @@ comorbidity_data <- readRDS("path/to/extract_comorbidity.rds") %>% # one 0/1 dx_
   distinct(pnr, index_date, .keep_all = TRUE)
 charlson_data <- readRDS("path/to/extract_charlson.rds") %>%    # Charlson score
   distinct(pnr, index_date, .keep_all = TRUE)
+lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>% # latest result per code before index
+  distinct(pnr, index_date, .keep_all = TRUE)
 
 cohort <- cohort %>%
   left_join(ses_data, by = c("pnr", "index_date")) %>%
   left_join(nmi_data, by = c("pnr", "index_date")) %>%
   left_join(medication_data, by = c("pnr", "index_date")) %>%
   left_join(comorbidity_data, by = c("pnr", "index_date")) %>%
-  left_join(charlson_data, by = c("pnr", "index_date"))
+  left_join(charlson_data, by = c("pnr", "index_date")) %>%
+  left_join(lab_data, by = c("pnr", "index_date"))
 stopifnot(nrow(cohort) == n_start)   # a join that multiplied rows stops here
 sum(is.na(cohort$charlson))          # 0, or the extract was made from another cohort (see above)
 
@@ -165,6 +169,7 @@ cohort_final <- cohort %>%
     rx_baseline, # rx_baseline, the dx_ flags and charlson: from Attach covariates above
     starts_with("dx_"),
     charlson,
+    starts_with("value_"), # latest laboratory result per code (Attach covariates above), text until you convert it
     any_of("match_id") # the matched set, if you matched (Time to event: strata(match_id))
   )
 
