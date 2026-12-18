@@ -1,5 +1,5 @@
 # Prescriptions (LMDB)
-# From https://registerguide.org/medication.html, guide version 2026-12-17 (a8ab37f2)
+# From https://registerguide.org/medication.html, guide version 2026-12-18 (af5428a9)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -68,13 +68,14 @@ saveRDS(medication_by_index, "path/to/extract_medication.rds") # pnr + index_dat
 
 # Define users: at least N dispensings within a window ------------------------
 
-library(dplyr) # group_by, mutate, lag, filter, summarise
+library(dplyr) # distinct, group_by, mutate, lag, filter, summarise
 
 # Does the person have `min_dispensings` fills inside `window_days`?
 # lag() looks back to the (min_dispensings - 1)th previous fill for that person,
 # so the gap between them is the span of the whole qualifying run.
 flag_users <- function(data, min_dispensings = 2, window_days = 365) {
   data %>%
+    distinct(pnr, eksd) %>%                      # one row per person and day: several rows from one visit = one dispensing
     arrange(pnr, eksd) %>%                       # lag() needs the rows in date order
     group_by(pnr) %>%
     mutate(

@@ -1,5 +1,5 @@
 # Join extracts and define follow-up
-# From https://registerguide.org/joins.html, guide version 2026-12-17 (a8ab37f2)
+# From https://registerguide.org/joins.html, guide version 2026-12-18 (af5428a9)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -52,7 +52,7 @@ comorbidity_data <- readRDS("path/to/extract_comorbidity.rds") %>% # one 0/1 dx_
   distinct(pnr, index_date, .keep_all = TRUE)
 charlson_data <- readRDS("path/to/extract_charlson.rds") %>%    # Charlson score
   distinct(pnr, index_date, .keep_all = TRUE)
-lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>% # latest result per code before index
+lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>% # latest result per code in the window before index
   distinct(pnr, index_date, .keep_all = TRUE)
 
 cohort <- cohort %>%
