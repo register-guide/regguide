@@ -1,5 +1,5 @@
 # Family links: parents, siblings and parents' characteristics
-# From https://registerguide.org/family-links.html, guide version 2026-12-17 (a8ab37f2)
+# From https://registerguide.org/family-links.html, guide version 2026-12-18 (af5428a9)
 # Written to run top to bottom, once the paths point at your own files.
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.
@@ -66,6 +66,10 @@ cohort_parents <- cohort %>%
   left_join(parents %>% select(-foed_dag), by = "pnr")
 
 count(cohort_parents, birth_year, no_parent = is.na(mor_id) & is.na(far_id))
+
+# One row per child. The link does not depend on the index date, so it is
+# joined on pnr alone (data-manipulation.qmd#join-key)
+saveRDS(cohort_parents, "path/to/extract_parents.rds")
 
 # The parents at birth from MFR (births 1997-2018), beside BEF's -------------
 mfr_parents <- read_register("mfr") %>%

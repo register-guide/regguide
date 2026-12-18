@@ -1,5 +1,5 @@
 # Outcomes: first hospital diagnosis after index
-# From https://registerguide.org/outcomes.html, guide version 2026-12-17 (a8ab37f2)
+# From https://registerguide.org/outcomes.html, guide version 2026-12-18 (af5428a9)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds

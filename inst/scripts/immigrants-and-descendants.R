@@ -1,5 +1,5 @@
 # Immigrants and descendants
-# From https://registerguide.org/immigrants-and-descendants.html, guide version 2026-12-17 (a8ab37f2)
+# From https://registerguide.org/immigrants-and-descendants.html, guide version 2026-12-18 (af5428a9)
 # Written to run top to bottom, once the paths point at your own files.
 # Read the page first: why each step is there, and the warnings, are on the
 # page, not in this script.
@@ -55,6 +55,12 @@ cohort <- cohort %>%
 stopifnot(nrow(cohort) == n_rows) # nobody lost or duplicated
 count(cohort, origin_group)
 count(cohort, origin_after_index) # TRUE = status taken after index; report how many
+
+# One row per pnr and index date, for Join extracts and define follow-up
+saveRDS(
+  distinct(cohort, pnr, index_date, origin_group, origin_after_index, ie_type, opr_land),
+  "path/to/extract_origin.rds"
+)
 
 # Add a country group ---------------------------------------------------------
 

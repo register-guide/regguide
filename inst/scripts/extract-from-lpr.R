@@ -1,5 +1,5 @@
 # Extract from LPR
-# From https://registerguide.org/extract-from-lpr.html, guide version 2026-12-17 (a8ab37f2)
+# From https://registerguide.org/extract-from-lpr.html, guide version 2026-12-18 (af5428a9)
 # Written to run top to bottom, once the paths point at your own files.
 # Starts from files that earlier steps save:
 #   path/to/full_cohort.rds
@@ -367,7 +367,7 @@ result <- cohort %>%
 # Joins reads. Save another outcome under its own name, e.g. extract_<outcome>.rds.
 
 # Install fiktive for the first time:
-# install.packages("remotes"); remotes::install_github("sara-schwartz/fiktive")
+# install.packages("remotes"); remotes::install_github("register-guide/fiktive")
 
 library(fiktive)    # synthetic DST register data
 library(dplyr)      # filter, select, mutate, inner_join, bind_rows
